@@ -35,13 +35,14 @@ const desktop=matchMedia('(min-width:901px)')
 let closeTimer
 function showMethods(open){
  clearTimeout(closeTimer)
- methodLinks.hidden=!open
+ methodLinks.hidden=desktop.matches&&!open
  methodButton.setAttribute('aria-expanded',String(open))
 }
 // After a navigation the pointer can already be over the link before this deferred script runs.
 function syncInitialHover(){
  if(desktop.matches&&matchMedia('(hover: hover)').matches&&therapyNav.matches(':hover'))showMethods(true)
 }
+showMethods(false)
 syncInitialHover()
 window.addEventListener('pageshow',syncInitialHover)
 therapyNav.addEventListener('pointerenter',event=>{
@@ -56,7 +57,7 @@ therapyNav.addEventListener('focusout',event=>{
  if(!therapyNav.contains(event.relatedTarget))showMethods(false)
 })
 therapyNav.addEventListener('keydown',event=>{
- if(event.key==='ArrowDown'&&!methodLinks.contains(event.target)){
+ if(desktop.matches&&event.key==='ArrowDown'&&!methodLinks.contains(event.target)){
   event.preventDefault()
   showMethods(true)
   methodLinks.querySelector('a').focus()
@@ -74,7 +75,7 @@ $('#menu').onclick=()=>showNav(!$('#nav').classList.contains('open'))
 desktop.addEventListener('change',()=>showNav(false))
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape')return
- if(!methodLinks.hidden){
+ if(desktop.matches&&!methodLinks.hidden){
   if(therapyNav.contains(document.activeElement))methodButton.focus()
   showMethods(false)
  }else if($('#nav').classList.contains('open')){
