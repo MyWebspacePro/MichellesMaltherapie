@@ -163,3 +163,15 @@ dialog{padding-inline:20px}.edit footer{padding-bottom:12em}
 main{overflow-x:clip}
 @media(min-width:1051px){.hero{padding-block:3.8vw 6.5vw}}
 @media(max-width:375px){.actions{gap:14px}.actions .btn{font-size:14px;padding:13px 15px}.actions .line{font-size:14px}.brand{font-size:17px}}
+
+.lom h1{font-size:min(4.15vw,67px)}
+.lom .actions{gap:1.25em}
+.lom-process h2,#anliegen h2{max-width:22ch}
+.lom-topics h3{color:var(--blue)}
+.lom-topics ul{list-style:none;padding:0;margin:1.2em 0 0}
+.lom-topics li{counter-increment:none;padding:.75em 0 .75em 1.5em}
+.lom-topics li:before{content:'';top:1.2em;font-size:1em;width:.64em;height:.58em;background:#c34d2a;border-radius:67% 40% 56% 43%;transform:rotate(-20deg)}
+.lom-topics+p{margin-top:2.5em;font-size:.94em}
+.lom-research{padding-bottom:0}
+.lom-research p{max-width:none}
+@media(max-width:730px){.lom h1{font-size:8.65vw}.lom .actions .btn{padding-inline:16px}.lom .actions{gap:16px}}

@@ -1,6 +1,7 @@
 ---
 import {pages,url,contact,prices,methods,audiences,steps,faq} from '../lib/content.mjs'
 import {read,origin,indexed} from '../lib/store.mjs'
+import Lom from '../components/Lom.astro'
 import T from '../components/T.astro'
 import Photo from '../components/Photo.astro'
 import '../site.css'
@@ -49,7 +50,8 @@ const banner=fields['photo.'+slug+'.hero']
 <div class="actions">
 {home && <><a class="btn" href="/maltherapie/"><T as="span" k="cta" t="Maltherapie entdecken"/></a><a class="line" href="/ueber-mich/"><T as="span" k="more" t="Über mich"/></a></>}
 {talk && <a class="btn" href={phone}><T as="span" k="@phone" t={details.phone}/></a>}
-{!home&&!talk&&<><a class="btn" href={offer?'#preise':method?'#wege':'/kontakt/'}><T as="span" k="cta" t={offer?'Zeit & Kosten':method?'Die beiden Methoden':'Kontakt aufnehmen'}/></a>{offer&&<a class="line" href="#ablauf">Erster Termin</a>}</>}
+{slug==='lom'&&<><a class="btn" href="#arbeitsweise"><T as="span" k="processLink" t="So arbeiten wir"/></a><a class="line" href="#anliegen"><T as="span" k="topicsLink" t="Wann passt LOM?"/></a></>}
+{!home&&!talk&&slug!=='lom'&&<><a class="btn" href={offer?'#preise':method?'#wege':'/kontakt/'}><T as="span" k="cta" t={offer?'Zeit & Kosten':method?'Die beiden Methoden':'Kontakt aufnehmen'}/></a>{offer&&<a class="line" href="#ablauf">Erster Termin</a>}</>}
 </div></div>
 <div class="art"><div class="cut"><Photo k="hero" n={photo} hero/></div><div class="marks"></div><div class="sun"></div>
 <svg class="loop" viewBox="0 0 230 125" aria-hidden="true"><path d="M4 93C35 134 106 86 128 50S97 18 77 49C42 102 136 152 226 6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
@@ -97,10 +99,11 @@ const banner=fields['photo.'+slug+'.hero']
 {about&&<section class="wrap block narrow"><T as="h2" k="cv" t="Was ich heute mache"/><T k="training" t="Ich arbeite mit der lösungsorientierten Maltherapie (LOM IHK) und der personenorientierten Maltherapie (POM IHK)."/>
 <T k="art" t="Als freischaffende Künstlerin zeige ich meine Arbeiten in der Schweiz und im Ausland. Ausserdem leite ich die Sommerakademie Rheinau und die Sommerakademie im Winter."/>
 <T k="life" t="Neben meiner Arbeit im Atelier begleite ich eine Frau mit mehrfacher Behinderung im Alltag. Ich bin verheiratet und Mutter zweier erwachsener Töchter."/></section>}
-{['lom','pom'].includes(slug)&&<section class="wash"><div class="wrap split"><Photo n={slug==='lom'?12:9} k="work"/><div>
-<T as="h2" k="work" t={slug==='lom'?'Eine einfache Form finden':'Was braucht dein Bild?'}/>
-<T k="one" t={slug==='lom'?'Wir klären zuerst, welche Situation dich beschäftigt. Auf einem grossen Blatt malst du mit der ungeübten Hand ein einfaches, überschaubares Motiv. Dabei begleite ich dich Schritt für Schritt.':'Vielleicht setzt du einen grünen Punkt. Du hältst inne. Soll ein zweiter daneben oder darf dieser eine grösser werden? Du entscheidest, wie dein Bild weitergeht.'}/>
-<T k="two" t={slug==='lom'?'Vielleicht geht es um Flugangst, um eine wiederkehrende Erinnerung oder um einen Abschied. Du musst das Erlebte dafür nicht in allen Einzelheiten erzählen. Die Methode wurde von Bettina Egger und Jörg Merz entwickelt.':'Wir nehmen wahr, wann du Freude am Malen hast und wo es schwierig wird. Wenn du möchtest, sprechen wir darüber, ob dir ähnliche Momente aus deinem Alltag vertraut sind.'}/>
+{slug==='lom'&&<Lom/>}
+{slug==='pom'&&<section class="wash"><div class="wrap split"><Photo n={9} k="work"/><div>
+<T as="h2" k="work" t="Was braucht dein Bild?"/>
+<T k="one" t="Vielleicht setzt du einen grünen Punkt. Du hältst inne. Soll ein zweiter daneben oder darf dieser eine grösser werden? Du entscheidest, wie dein Bild weitergeht."/>
+<T k="two" t="Wir nehmen wahr, wann du Freude am Malen hast und wo es schwierig wird. Wenn du möchtest, sprechen wir darüber, ob dir ähnliche Momente aus deinem Alltag vertraut sind."/>
 <a class="line" href="/angebot/">Angebot & Preise</a></div></div></section>}
 {gallery&&<section class="wrap block"><T as="div" class="eyebrow" k="atelier" t="Bilder aus Schaffhausen"/><T as="h2" k="gallery" t="Im Atelier"/>
 <div class="gallery">{gallery.map((n,i)=><button aria-label="Foto vergrössern"><Photo k={'gallery'+i} n={n}/></button>)}</div></section>}

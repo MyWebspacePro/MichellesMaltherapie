@@ -1,0 +1,81 @@
+---
+import T from './T.astro'
+import Photo from './Photo.astro'
+
+const topics = [
+  ['gefuehle', 'Ängste und Erschöpfung', [
+    ['angst', 'Ängste wie Flugangst oder wiederkehrende Panikattacken'],
+    ['stimmung', 'Depressionen, Burnout oder anhaltende Verstimmungen'],
+    ['stress', 'Antriebslosigkeit, chronischer Stress und Erschöpfung']
+  ]],
+  ['koerper', 'Körper und Krankheit', [
+    ['erfahrung', 'Eine schwere Krankheitserfahrung, die dich noch beschäftigt'],
+    ['beschwerden', 'Der Umgang mit körperlichen Beschwerden oder einer Erkrankung'],
+    ['schmerzen', 'Chronische Schmerzen und ihre Auswirkungen auf deinen Alltag']
+  ]],
+  ['muster', 'Was dich innerlich beschäftigt', [
+    ['verhalten', 'Verhaltensmuster, die dich immer wieder einschränken'],
+    ['glaubenssaetze', 'Negative Glaubenssätze wie «Ich bin nicht gut genug»'],
+    ['traeume', 'Träume, die dich auch nach dem Aufwachen nicht loslassen']
+  ]],
+  ['beziehungen', 'Beziehungen und Veränderungen', [
+    ['konflikt', 'Konflikte mit Eltern, Kindern, Geschwistern, in der Partnerschaft oder mit Kolleginnen und Kollegen'],
+    ['abschied', 'Ein Abschied, der offen geblieben ist, eine Trennung oder ein Todesfall'],
+    ['entscheidung', 'Eine Entscheidung, bei der du hin- und hergerissen bist'],
+    ['wunsch', 'Ein Wunsch, den du in die Tat umsetzen möchtest']
+  ]]
+]
+---
+<section class="wash" id="arbeitsweise">
+  <div class="wrap split">
+    <div class="print">
+      <Photo n={12} k="work"/>
+      <T as="span" class="hand" k="caption" t="Ein grosses Blatt, deine Hand und Farbe."/>
+    </div>
+    <div>
+      <T as="h2" k="work" t="Wie arbeiten wir?"/>
+      <T k="one" t="Zuerst schauen wir gemeinsam, was dich beschäftigt und wie du das in deinem Körper spürst. Vielleicht zieht sich dein Bauch zusammen, wenn du an den nächsten Flug denkst. Dann frage ich dich zum Beispiel, welche Form dieses Gefühl hätte."/>
+      <T k="two" t="So finden wir ein einfaches, neutrales Bild für dein Gefühl. Du malst es mit der ungeübten Hand auf grosses Papier. Wenn du sonst mit rechts schreibst, tauchst du also die Finger der linken Hand in die Farbe. Dazu verwenden wir Farben, die speziell für die Maltherapie entwickelt wurden."/>
+      <T k="touch" t="Du spürst die Farbe an den Fingern und merkst, wie sie sich auf dem Papier verteilen lässt. Gerade diese langsame, sinnliche Arbeit kann beruhigen. Manchmal macht das Malen mitten in einer schwierigen Zeit sogar Freude."/>
+    </div>
+  </div>
+</section>
+<section class="wrap block lom-process">
+  <T as="h2" k="changeTitle" t="Was verändert sich beim Malen?"/>
+  <div class="pair">
+    <div>
+      <T as="h3" k="anchorTitle" t="Dein Bild als Anker"/>
+      <T k="change" t="Wir schauen gemeinsam auf dein Bild. Gibt es eine Stelle, die dich noch stört? Du kannst genau dort weitermalen und dabei beobachten, ob sich auch das Gefühl verändert, mit dem du gekommen bist."/>
+      <T k="anchor" t="So können belastende Erinnerungen für einen Moment in den Hintergrund treten. Vielleicht spürst du, wie du wieder freier atmest. Wenn du später an dein Bild denkst, kann es dich an diesen Moment erinnern und dir als Anker dienen."/>
+    </div>
+    <div>
+      <T as="h3" k="supportTitle" t="Ich begleite dich"/>
+      <T k="courage" t="Vor einem leeren Blatt zu stehen, kann Mut brauchen. Wenn du denkst «Ich kann doch gar nicht malen», zeige ich dir, wie du anfangen kannst. Auch wenn du mittendrin unsicher wirst, bin ich an deiner Seite."/>
+      <T k="trust" t="Beim Malen entdeckst du vielleicht Gefühle oder Seiten an dir, für die dir bisher die Worte gefehlt haben. Mir ist wichtig, dass du in deinem Tempo herausfinden kannst, was für dich stimmt, und deinen eigenen Antworten vertrauen lernst."/>
+    </div>
+  </div>
+</section>
+<section class="wash" id="anliegen">
+  <div class="wrap block">
+    <T as="h2" k="topicsTitle" t="Wann kann LOM für dich sinnvoll sein?"/>
+    <T k="topicsIntro" t="Mit diesen und ähnlichen Anliegen kannst du zu mir ins Atelier kommen."/>
+    <div class="grid lom-topics">
+      {topics.map(([key, label, entries]) =>
+        <article>
+          <T as="h3" k={'topic.'+key} t={label}/>
+          <ul>
+            {entries.map(([id, text]) => <T as="li" k={'example.'+id} t={text}/>)}
+          </ul>
+        </article>
+      )}
+    </div>
+    <T k="care" t="Bei körperlichen oder psychischen Erkrankungen kann die Maltherapie eine ärztliche oder psychotherapeutische Behandlung begleiten. Sie ersetzt diese nicht."/>
+    <a class="line" href="/angebot/"><T as="span" k="offer" t="Angebot & Preise"/></a>
+  </div>
+</section>
+<section class="wrap block narrow lom-research">
+  <T as="h2" k="originTitle" t="Wie ist LOM entstanden?"/>
+  <T k="origin" t="Bettina Egger und Jörg Merz begannen 1983 in einem Kurs über Träume und Malen, die Methode zu entwickeln. Über mehr als 20 Jahre gingen sie der Frage nach, welche Bilder Menschen entlasten können. Dafür hielten sie unter anderem fest, wie stark sich die Malenden vor und nach der Arbeit am Bild belastet fühlten."/>
+  <T k="memory" t="Kann sich eine Erinnerung verändern, wenn wir sie wieder aufrufen? Diese Frage aus der Hirnforschung greifen Egger und Merz in ihrem Buch auf. Beim Malen erkunden wir, ob du mit dem vertrauten inneren Bild eine neue Erfahrung verbinden kannst."/>
+  <a class="line" href="https://www.bettinaegger.ch/de/home/forschung/" rel="noreferrer"><T as="span" k="researchLink" t="Zum Forschungsbericht von Bettina Egger und Jörg Merz"/></a>
+</section>
