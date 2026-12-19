@@ -1,0 +1,9 @@
+.work/
+.env*
+!.env.example
+data/
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.log

@@ -1,0 +1,5 @@
+---
+const {as:Tag='p',k,t,...attrs}=Astro.props
+const key=k.startsWith('@')?k.slice(1):Astro.locals.slug+'.'+k
+---
+<Tag data-key={key} {...attrs}>{Astro.locals.fields[key]??t}</Tag>

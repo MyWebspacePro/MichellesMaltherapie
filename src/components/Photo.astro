@@ -1,0 +1,9 @@
+---
+import {images} from '../lib/content.mjs'
+const {n,k,hero=false}=Astro.props
+const key=Astro.locals.slug+'.'+k
+const fields=Astro.locals.fields
+const id=fields['photo.'+key]
+const focus=fields['focus.'+key]||'50 50'
+---
+<img data-photo={key} src={id?'/medien/'+id:'/images/'+n+'.webp'} alt={fields['alt.'+key]||images[n]} style={'object-position:'+focus.split(' ').join('% ')+'%'} loading={hero?'eager':'lazy'} fetchpriority={hero?'high':'auto'} />

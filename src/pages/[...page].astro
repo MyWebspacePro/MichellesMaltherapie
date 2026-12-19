@@ -1,0 +1,127 @@
+---
+import {pages,url,contact,prices,methods,audiences,steps,faq} from '../lib/content.mjs'
+import {read,origin,indexed} from '../lib/store.mjs'
+import T from '../components/T.astro'
+import Photo from '../components/Photo.astro'
+import '../site.css'
+const slug=Astro.params.page||'home'
+if(!Object.hasOwn(pages,slug))return new Response('Seite nicht gefunden',{status:404})
+const {fields,revision}=read()
+Object.assign(Astro.locals,{slug,fields})
+const [name,title,description,photo,eyebrow,heading,intro]=pages[slug]
+const meta=fields[slug+'.title']||title
+const desc=fields[slug+'.description']||description
+const home=slug==='home',about=slug==='ueber-mich',offer=slug==='angebot',talk=slug==='kontakt',method=slug==='maltherapie'
+const gallery=({home:[6,13,8,12,3,9],lom:[7,18,19,11],pom:[4,10,14,0],'ueber-mich':[1,16,6,20]})[slug]
+const details=Object.fromEntries(Object.entries(contact).map(([k,v])=>[k,fields[k]||v]))
+const phone='tel:'+details.phone.replace(/[ ()-]/g,'').replace(/^0/,'+41')
+const data={'@context':'https://schema.org','@type':'LocalBusiness',name:'Maltherapie Michelle Hürlimann',url:origin,telephone:details.phone,email:details.email,address:{'@type':'PostalAddress',streetAddress:details.street,postalCode:details.city.split(' ')[0],addressLocality:details.city.split(' ').slice(1).join(' '),addressCountry:'CH'}}
+const active=k=>slug===k||(k==='maltherapie'&&['lom','pom'].includes(slug))
+const total=Number((fields.single||prices.single).replace(',','.'))
+const banner=fields['photo.'+slug+'.hero']
+---
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{meta}</title><meta name="description" content={desc}/>
+<link rel="icon" href="/hand.svg"/>
+<link rel="canonical" href={origin+url(slug)}/>
+<meta property="og:title" content={meta}/><meta property="og:description" content={desc}/>
+<meta property="og:image" content={origin+(banner?'/medien/'+banner:'/images/'+(photo??17)+'.webp')}/>
+<meta property="og:locale" content="de_CH"/><meta property="og:url" content={origin+url(slug)}/>
+{!indexed && <meta name="robots" content="noindex,nofollow"/>}
+<script is:inline type="application/ld+json" set:html={JSON.stringify(data).replaceAll('<','\\u003c')}></script>
+</head>
+<body class={slug} data-page={slug} data-rev={revision}>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<header class="wrap">
+<a class="brand" href="/"><img src="/hand.svg" alt="" width="55" height="45"/><span>Michelle Hürlimann<small>Maltherapie</small></span></a>
+<button id="menu" aria-expanded="false" aria-controls="nav">Menü <i></i></button>
+<nav id="nav" aria-label="Hauptnavigation">
+{Object.keys(pages).slice(0,5).map(k=><a href={url(k)} aria-current={active(k)?'page':undefined} class:list={[k==='kontakt'&&'btn']}>{pages[k][0]}</a>)}
+</nav></header>
+<main id="inhalt">
+{heading && <section class="hero wrap">
+<div class="lead"><T as="div" class="eyebrow" k="eyebrow" t={eyebrow}/>
+<h1><T as="span" k="heading" t={heading.slice(0,heading.lastIndexOf('\n'))}/> <T as="em" k="accent" t={heading.split('\n').at(-1)}/></h1>
+<T k="intro" t={intro}/>
+<div class="actions">
+{home && <><a class="btn" href="/maltherapie/"><T as="span" k="cta" t="Maltherapie entdecken"/></a><a class="line" href="/ueber-mich/"><T as="span" k="more" t="Über mich"/></a></>}
+{talk && <a class="btn" href={phone}><T as="span" k="@phone" t={details.phone}/></a>}
+{!home&&!talk&&<><a class="btn" href={offer?'#preise':method?'#wege':'/kontakt/'}><T as="span" k="cta" t={offer?'Zeit & Kosten':method?'Die beiden Methoden':'Kontakt aufnehmen'}/></a>{offer&&<a class="line" href="#ablauf">Erster Termin</a>}</>}
+</div></div>
+<div class="art"><div class="cut"><Photo k="hero" n={photo} hero/></div><div class="marks"></div><div class="sun"></div>
+<svg class="loop" viewBox="0 0 230 125" aria-hidden="true"><path d="M4 93C35 134 106 86 128 50S97 18 77 49C42 102 136 152 226 6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
+</div>
+</section>}
+
+{(home||method)&&<section class="wash"><div class="wrap split">
+<div class="print"><Photo n={home?0:6} k="start"/><T as="span" class="hand" k="caption" t={home?'Einfach anfangen.':'Farbe auf den Händen.'}/></div>
+<div><T as="div" class="eyebrow" k="first" t={home?'Der erste Schritt':'Im Atelier'}/>
+<T as="h2" k="question" t={home?'Muss ich malen können?':'Was passiert beim Malen?'}/>
+<T k="answer" t={home?'Nein. Ein Finger, etwas Farbe und ein grosses Blatt Papier genügen. Wenn du vor dem Blatt stehst und nicht weiterweisst, suchen wir gemeinsam einen Anfang.':'Du kannst die Farbe direkt mit der Hand auftragen. Du spürst, wie sie über das Papier gleitet, und siehst, was sich unter deinen Fingern verändert.'}/>
+<T k="answer2" t={home?'Du bestimmst, wie viel du erzählen möchtest. Dein Bild wird weder beurteilt noch benotet.':'Ich achte darauf, wann du zögerst oder etwas Neues ausprobieren möchtest. Wir nehmen uns Zeit dafür. Was dein Bild für dich bedeutet, entscheidest du.'}/>
+<a class="line" href="/angebot/#ablauf"><T as="span" k="link" t="So läuft dein erster Termin ab"/></a></div></div></section>}
+
+{offer&&<><section class="wash"><div class="wrap block"><T as="h2" k="who" t="Für wen ist Maltherapie da?"/>
+<div class="grid">{audiences.map(([a,b],i)=><article><T as="h3" k={'who'+i} t={a}/><T k={'who.text'+i} t={b}/></article>)}</div></div></section>
+<section id="ablauf" class="wrap split tall"><div><T as="div" class="eyebrow" k="first" t="Schritt für Schritt"/><T as="h2" k="steps" t="Dein erster Termin"/><Photo n={7} k="steps"/></div>
+<ol>{steps.map(([a,b],i)=><li><T as="h3" k={'step'+i} t={a}/><T k={'step.text'+i} t={b}/></li>)}</ol></section></>}
+
+{(home||method||offer)&&<section id="wege" class:list={[offer&&'wash']}><div class="wrap block">
+<T as="div" class="eyebrow" k="paths" t="LOM & POM"/>
+<T as="h2" k="methods" t={offer?'Was passt zu mir?':'Zwei Wege ins Malen'}/>
+<div class="pair">{methods.map(([id,a,b,n])=><article>
+{!offer&&<a href={url(id)} class="window"><Photo n={n} k={id}/></a>}
+<T as="h3" k={id+'.name'} t={a}/><T k={id+'.text'} t={b}/>
+<a href={url(id)} class="line"><T as="span" k={id+'.more'} t={'Mehr über '+id.toUpperCase()}/></a></article>)}</div>
+{(offer||method)&&<T class="note" k="unsure" t="Du musst dich vor dem ersten Termin für keine Methode entscheiden. Wir schauen gemeinsam, womit du dich wohlfühlst."/>}
+</div></section>}
+
+{offer&&<><section id="preise" class="wrap block"><T as="div" class="eyebrow" k="time" t="Mit Papier und Farben"/><T as="h2" k="cost" t="Zeit & Kosten"/>
+{Object.keys(prices).map((key,i)=><div class="price"><div><T as="h3" k={key+'.name'} t={i?'Kleingruppen':'Einzeltermin'}/>
+<T k={key+'.who'} t={i?'Gemeinsames Malen in kleiner Runde':'Kinder, Jugendliche und Erwachsene'}/></div>
+<T as="strong" k={key+'.duration'} t={i?'120 Minuten':'90 bis 120 Minuten'}/>
+<div><strong>CHF <T as="span" k={'@'+key} t={prices[key]}/> / Stunde</strong><T k={key+'.mat'} t="Material inklusive"/></div></div>)}
+<div class="example">Einzeltermin bei 90 Minuten <b>CHF <span id="short">{total*1.5}</span></b> · bei 120 Minuten <b>CHF <span id="long">{total*2}</span></b></div>
+<T as="h3" k="ihk" t="Selbsterfahrung für IHK-Studierende"/><T k="study" t="Du studierst am Institut für Humanistische Kunsttherapie und möchtest die Selbsterfahrung bei mir machen? Melde dich bei mir, dann besprechen wir Umfang und Termine."/></section>
+<section class="wash"><div class="wrap block narrow"><T as="h2" k="faq" t="Gut zu wissen"/>
+{faq.map(([a,b],i)=><details><T as="summary" k={'q'+i} t={a}/><T k={'a'+i} t={b}/></details>)}</div></section></>}
+
+{(home||about)&&<section class="blue"><div class="wrap split">
+<div><T as="div" class="eyebrow" k="about" t={home?'Über mich':'Mein Weg'}/><T as="h2" k="michelle" t={home?'Hallo, ich bin Michelle.':'Von der Malerei zur Maltherapie'}/>
+<T k="bio" t="Nach meinem Malereistudium lebte ich in Köln. Ich unterrichtete Erwachsene in Malerei und gestaltete grosse Räume mit Farbe."/>
+<T k="bio2" t="Heute begleite ich Menschen in meinem Atelier in Schaffhausen. Ich höre gerne zu. Und ich mag die stillen Momente, in denen wir gemeinsam vor einem Bild stehen und es keine Erklärung braucht."/>
+{home&&<a class="line" href="/ueber-mich/"><T as="span" k="myway" t="Mein Weg zur Maltherapie"/></a>}</div><Photo n={home?20:1} k="portrait"/></div></section>}
+{about&&<section class="wrap block narrow"><T as="h2" k="cv" t="Was ich heute mache"/><T k="training" t="Ich arbeite mit der lösungsorientierten Maltherapie (LOM IHK) und der personenorientierten Maltherapie (POM IHK)."/>
+<T k="art" t="Als freischaffende Künstlerin zeige ich meine Arbeiten in der Schweiz und im Ausland. Ausserdem leite ich die Sommerakademie Rheinau und die Sommerakademie im Winter."/>
+<T k="life" t="Neben meiner Arbeit im Atelier begleite ich eine Frau mit mehrfacher Behinderung im Alltag. Ich bin verheiratet und Mutter zweier erwachsener Töchter."/></section>}
+{['lom','pom'].includes(slug)&&<section class="wash"><div class="wrap split"><Photo n={slug==='lom'?12:9} k="work"/><div>
+<T as="h2" k="work" t={slug==='lom'?'Eine einfache Form finden':'Was braucht dein Bild?'}/>
+<T k="one" t={slug==='lom'?'Wir klären zuerst, welche Situation dich beschäftigt. Auf einem grossen Blatt malst du mit der ungeübten Hand ein einfaches, überschaubares Motiv. Dabei begleite ich dich Schritt für Schritt.':'Vielleicht setzt du einen grünen Punkt. Du hältst inne. Soll ein zweiter daneben oder darf dieser eine grösser werden? Du entscheidest, wie dein Bild weitergeht.'}/>
+<T k="two" t={slug==='lom'?'Vielleicht geht es um Flugangst, um eine wiederkehrende Erinnerung oder um einen Abschied. Du musst das Erlebte dafür nicht in allen Einzelheiten erzählen. Die Methode wurde von Bettina Egger und Jörg Merz entwickelt.':'Wir nehmen wahr, wann du Freude am Malen hast und wo es schwierig wird. Wenn du möchtest, sprechen wir darüber, ob dir ähnliche Momente aus deinem Alltag vertraut sind.'}/>
+<a class="line" href="/angebot/">Angebot & Preise</a></div></div></section>}
+{gallery&&<section class="wrap block"><T as="div" class="eyebrow" k="atelier" t="Bilder aus Schaffhausen"/><T as="h2" k="gallery" t="Im Atelier"/>
+<div class="gallery">{gallery.map((n,i)=><button aria-label="Foto vergrössern"><Photo k={'gallery'+i} n={n}/></button>)}</div></section>}
+{home&&<section class="quote"><T as="div" class="eyebrow" k="feedback" t="Eine Stimme aus dem Atelier"/><T as="blockquote" k="quote" t="«Mir gefiel, dass ich nicht viel Worte brauchte […] Nur Farbe und den Mut diese Therapie zu machen!»"/></section>}
+{talk&&<section class="wash" id="rueckruf"><div class="wrap split"><div><T as="h2" k="here" t="Hier findest du mich"/><address>Michelle Hürlimann<br/><T as="span" k="@street" t={details.street}/><br/><T as="span" k="@city" t={details.city}/></address><a class="line" href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(details.street+', '+details.city)} target="_blank" rel="noreferrer">Anfahrt ansehen</a><br/><a href={'mailto:'+details.email}><T as="span" k="@email" t={details.email}/></a><T k="hint" t="Bitte sende mir per E-Mail keine vertraulichen Angaben zu deiner Gesundheit."/></div>
+<form id="callback" method="post"><T as="h2" k="call" t="Soll ich dich anrufen?"/><label>Dein Vorname<input name="name" autocomplete="given-name" maxlength="90" required/></label><label>Telefonnummer<input name="tel" type="tel" autocomplete="tel" minlength="7" maxlength="30" required/></label>
+<input name="website" tabindex="-1" autocomplete="off" hidden/>
+<label class="check"><input type="checkbox" required name="consent"/><span>Michelle darf mich zurückrufen. Ich habe den <a href="/datenschutz/">Datenschutz</a> gelesen.</span></label>
+<button class="btn"><T as="span" k="send" t="Um Rückruf bitten"/></button><output role="status"></output></form></div></section>}
+{!heading&&<section class="wrap block narrow"><h1>{name}</h1>
+<T as="h2" k="who" t="Verantwortlich"/><address>Michelle Hürlimann<br/><T as="span" k="@street" t={details.street}/><br/><T as="span" k="@city" t={details.city}/> · Schweiz<br/><a href={'mailto:'+details.email}>{details.email}</a><br/><a href={phone}>{details.phone}</a></address>
+{slug==='datenschutz'?<>
+<T as="h2" k="server" t="Besuch der Webseite"/><T k="s" t="Für die Auslieferung und Sicherheit der Website verarbeitet der Server in Deutschland technische Angaben wie IP-Adresse, aufgerufene Seite und Zeitpunkt. Schriften und Bilder laden direkt von diesem Server. Wir verwenden keine Werbe- oder Analyse-Cookies. Nur die Anmeldung zur Bearbeitung setzt ein technisch notwendiges Sitzungscookie."/>
+<T as="h2" k="contact" t="Wenn du Kontakt aufnimmst"/><T k="c" t="Für deinen gewünschten Rückruf speichere ich Vornamen und Telefonnummer verschlüsselt auf meinem Server. Ich lösche erledigte Anfragen. Offene Einträge werden nach 30 Tagen bei der nächsten Verarbeitung entfernt. Zur Spamabwehr wird die IP-Adresse kurzfristig im Arbeitsspeicher verarbeitet. Bitte teile mir Gesundheitsdaten nur in einem persönlichen Gespräch mit."/>
+<T as="h2" k="external" t="E-Mail und Karten"/><T k="e" t="Wenn du mir eine E-Mail sendest, bearbeite ich deine Angaben zur Beantwortung deiner Anfrage. E-Mail kann unverschlüsselt übertragen werden. Erst beim Öffnen des Anfahrtslinks rufst du Google Maps auf. Dort gelten die Datenschutzbestimmungen von Google."/>
+<T as="h2" k="rights" t="Deine Rechte"/><T k="r" t="Für Auskunft, Berichtigung oder Löschung deiner Daten sowie den Widerruf deiner Einwilligung kannst du dich jederzeit über die oben genannten Kontaktdaten an mich wenden."/>
+</>:<><T as="h2" k="images" t="Bilder und Gestaltung"/><T k="credit" t="Fotografien und Handzeichen stammen von der bisherigen Website m-handeln.ch. Gestaltung der ursprünglichen Website – Klaus Backwinkel. Für eine Weiterverwendung der Inhalte frage bitte vorab bei mir an."/></>}</section>}
+{!talk&&heading&&<section class="end"><T as="h2" k="end" t="Noch eine Frage?"/><T k="endtext" t="Du kannst dich auch melden, wenn du noch unsicher bist."/><a class="btn" href="/kontakt/"><T as="span" k="endcta" t="Kontakt aufnehmen"/></a></section>}
+</main>
+<footer class="wrap"><div>© {new Date().getFullYear()} Michelle Hürlimann</div><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a>
+<button id="login" title="Anmelden" aria-label="Anmelden"><svg width="18" height="20" viewBox="0 0 18 20" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="2" y="8" width="14" height="10" rx="2"/><path d="M5 8V6a4 4 0 1 1 8 0v2M9 12v3"/></svg></button></footer>
+<dialog id="box"><button id="close" aria-label="Schliessen">×</button><div id="panel"></div></dialog>
+<script is:inline src="/atelier.js" defer></script>
+</body></html>

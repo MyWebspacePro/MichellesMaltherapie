@@ -1,0 +1,20 @@
+name: michelles-maltherapie
+services:
+  atelier:
+    build: .
+    restart: unless-stopped
+    environment:
+      ORIGIN: ${ORIGIN:-http://127.0.0.1:4351}
+      INDEX_SITE: ${INDEX_SITE:-false}
+      DATA_DIR: /data
+    volumes:
+      - inhalte:/data
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:4321/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 20s
+      timeout: 6s
+      retries: 5
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+volumes:
+  inhalte:

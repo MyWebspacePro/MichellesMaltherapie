@@ -1,0 +1,20 @@
+services:
+  atelier:
+    environment:
+      ORIGIN: https://maltherapie.aiconso.eu
+    networks: [coolify]
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=coolify
+      - traefik.http.routers.maltherapie-http.entrypoints=http
+      - traefik.http.routers.maltherapie-http.rule=Host(`maltherapie.aiconso.eu`)
+      - traefik.http.routers.maltherapie-http.middlewares=maltherapie-secure
+      - traefik.http.middlewares.maltherapie-secure.redirectscheme.scheme=https
+      - traefik.http.routers.maltherapie.entrypoints=https
+      - traefik.http.routers.maltherapie.rule=Host(`maltherapie.aiconso.eu`)
+      - traefik.http.routers.maltherapie.tls=true
+      - traefik.http.routers.maltherapie.tls.certresolver=letsencrypt
+      - traefik.http.services.maltherapie.loadbalancer.server.port=4321
+networks:
+  coolify:
+    external: true
