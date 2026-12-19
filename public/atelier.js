@@ -29,12 +29,53 @@ function modal(html,light=false){
 $('#close').onclick=()=>box.close()
 box.addEventListener('click',e=>{if(e.target===box)box.close()})
 box.addEventListener('close',()=>{panel.replaceChildren()})
-$('#menu').onclick=()=>{
- const open=$('#nav').classList.toggle('open')
+const therapyNav=$('.therapy-nav')
+const methodButton=$('#methods-toggle')
+const methodLinks=$('#methods-nav')
+const desktop=matchMedia('(min-width:901px)')
+let closeTimer
+function showMethods(open){
+ clearTimeout(closeTimer)
+ methodLinks.hidden=!open
+ methodButton.setAttribute('aria-expanded',String(open))
+}
+therapyNav.addEventListener('pointerenter',event=>{
+ if(desktop.matches&&event.pointerType==='mouse')showMethods(true)
+})
+therapyNav.addEventListener('pointerleave',()=>{
+ if(desktop.matches&&!methodLinks.contains(document.activeElement))
+  closeTimer=setTimeout(()=>showMethods(false),180)
+})
+methodButton.onclick=()=>showMethods(methodLinks.hidden)
+therapyNav.addEventListener('focusout',event=>{
+ if(!therapyNav.contains(event.relatedTarget))showMethods(false)
+})
+therapyNav.addEventListener('keydown',event=>{
+ if(event.key==='ArrowDown'&&!methodLinks.contains(event.target)){
+  event.preventDefault()
+  showMethods(true)
+  methodLinks.querySelector('a').focus()
+ }
+})
+document.addEventListener('pointerdown',event=>{
+ if(!therapyNav.contains(event.target))showMethods(false)
+})
+function showNav(open){
+ showMethods(false)
+ $('#nav').classList.toggle('open',open)
  $('#menu').setAttribute('aria-expanded',String(open))
 }
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&$('#nav').classList.contains('open'))$('#menu').click()
+$('#menu').onclick=()=>showNav(!$('#nav').classList.contains('open'))
+desktop.addEventListener('change',()=>showNav(false))
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return
+ if(!methodLinks.hidden){
+  if(therapyNav.contains(document.activeElement))methodButton.focus()
+  showMethods(false)
+ }else if($('#nav').classList.contains('open')){
+  showNav(false)
+  $('#menu').focus()
+ }
 })
 const gallery=all('.gallery img')
 function lightbox(index){

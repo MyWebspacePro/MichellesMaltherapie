@@ -20,7 +20,7 @@ header{justify-content:space-between;min-height:clamp(96px,8vw,128px);position:r
 .brand small{display:block;font:600 11px DM;letter-spacing:.24em;text-transform:uppercase;margin-top:5px}
 nav{gap:clamp(22px,3vw,58px);font-size:clamp(15px,1.13vw,19px);font-weight:550}
 nav a{position:relative}
-nav a[aria-current]:not(.btn):after{content:'';position:absolute;left:-6%;width:112%;bottom:-7px;height:11px;background:url('/ochre.svg') center / 100% 100%}
+nav>a[aria-current]:not(.btn):after,.therapy-nav>a[aria-current]:after{content:'';position:absolute;left:-6%;width:112%;bottom:-7px;height:11px;background:url('/ochre.svg') center / 100% 100%}
 .btn{display:inline-flex;gap:22px;background:var(--blue);color:white;border-radius:100px;padding:16px 27px;font-size:16px;font-weight:550;line-height:1.4;transition:.25s}
 .btn:hover{color:white;background:#183a87;transform:translateY(-2px)}
 .btn:after{content:'↗';font-size:1.35em;line-height:1;font-family:Arial;font-weight:400}
@@ -164,8 +164,8 @@ main{overflow-x:clip}
 @media(min-width:1051px){.hero{padding-block:3.8vw 6.5vw}}
 @media(max-width:375px){.actions{gap:14px}.actions .btn{font-size:14px;padding:13px 15px}.actions .line{font-size:14px}.brand{font-size:17px}}
 
-.lom h1{font-size:min(4.15vw,67px)}
-.lom .actions{gap:1.25em}
+:is(.lom,.pom) h1{font-size:min(4.15vw,67px)}
+:is(.lom,.pom) .actions{gap:1.25em}
 .lom-process h2,#anliegen h2{max-width:22ch}
 .lom-topics h3{color:var(--blue)}
 .lom-topics ul{list-style:none;padding:0;margin:1.2em 0 0}
@@ -174,4 +174,34 @@ main{overflow-x:clip}
 .lom-topics+p{margin-top:2.5em;font-size:.94em}
 .lom-research{padding-bottom:0}
 .lom-research p{max-width:none}
-@media(max-width:730px){.lom h1{font-size:8.65vw}.lom .actions .btn{padding-inline:16px}.lom .actions{gap:16px}}
+@media(max-width:730px){:is(.lom,.pom) h1{font-size:8.65vw}:is(.lom,.pom) .actions .btn{padding-inline:16px}:is(.lom,.pom) .actions{gap:16px}}
+
+.pom-reflection h2{max-width:20ch}
+.pom h1{font-size:min(3.98vw,64px)}
+.therapy-nav{display:flex;align-items:center;position:relative}
+#methods-toggle{display:grid;place-items:center;width:29px;height:40px}
+#methods-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+#methods-nav{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding-top:10px;width:360px}
+#methods-nav>div{background:var(--paper);border:1px solid #203e861f;border-radius:17px;padding:8px;box-shadow:0 14px 34px #192f3826}
+#methods-nav a{display:flex;align-items:center;gap:13px;padding:13px 12px;border-radius:10px;font-size:15px;line-height:1.35}
+#methods-nav a strong{font-size:14px;letter-spacing:.04em;color:var(--blue)}
+#methods-nav a:is(:hover,:focus-visible,[aria-current]){background:var(--sage);color:var(--blue)}
+@media(max-width:900px){
+ nav.open{max-height:calc(100dvh - 100px);overflow:auto}
+ .therapy-nav{width:100%;justify-content:center;flex-wrap:wrap}
+ #methods-toggle{width:42px;height:42px;margin-right:-42px}
+ #methods-nav{position:static;transform:none;flex:0 0 100%;padding:8px 10px 0}
+ #methods-nav>div{max-width:360px;margin:auto;background:#e3e9dc80;border:none;box-shadow:none}
+ #methods-nav a{font-size:15px;gap:10px;padding:12px 6px}
+}
+@media(max-width:730px){.pom h1{font-size:8.35vw}}
+#methods-nav strong{flex:none;white-space:nowrap}
+@media(min-width:901px){
+ header .brand,nav>a,.therapy-nav>a{white-space:nowrap}
+}
+@media(min-width:901px) and (max-width:1120px){
+ header.wrap{width:94%}
+ header .brand{font-size:19px;gap:8px}
+ nav{font-size:14px;gap:1.7vw}
+ nav .btn{padding:11px 17px;gap:9px}
+}

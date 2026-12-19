@@ -2,6 +2,7 @@
 import {pages,url,contact,prices,methods,audiences,steps,faq} from '../lib/content.mjs'
 import {read,origin,indexed} from '../lib/store.mjs'
 import Lom from '../components/Lom.astro'
+import Pom from '../components/Pom.astro'
 import T from '../components/T.astro'
 import Photo from '../components/Photo.astro'
 import '../site.css'
@@ -13,11 +14,11 @@ const [name,title,description,photo,eyebrow,heading,intro]=pages[slug]
 const meta=fields[slug+'.title']||title
 const desc=fields[slug+'.description']||description
 const home=slug==='home',about=slug==='ueber-mich',offer=slug==='angebot',talk=slug==='kontakt',method=slug==='maltherapie'
-const gallery=({home:[6,13,8,12,3,9],lom:[7,18,19,11],pom:[4,10,14,0],'ueber-mich':[1,16,6,20]})[slug]
+const gallery=({home:[6,13,8,12,3,9],lom:[7,18,19,11],pom:[4,10,14,0,11,3,8,9],'ueber-mich':[1,16,6,20]})[slug]
 const details=Object.fromEntries(Object.entries(contact).map(([k,v])=>[k,fields[k]||v]))
 const phone='tel:'+details.phone.replace(/[ ()-]/g,'').replace(/^0/,'+41')
 const data={'@context':'https://schema.org','@type':'LocalBusiness',name:'Maltherapie Michelle Hürlimann',url:origin,telephone:details.phone,email:details.email,address:{'@type':'PostalAddress',streetAddress:details.street,postalCode:details.city.split(' ')[0],addressLocality:details.city.split(' ').slice(1).join(' '),addressCountry:'CH'}}
-const active=k=>slug===k||(k==='maltherapie'&&['lom','pom'].includes(slug))
+const isTherapy=slug==='lom'||slug==='pom'
 const total=Number((fields.single||prices.single).replace(',','.'))
 const banner=fields['photo.'+slug+'.hero']
 ---
@@ -40,7 +41,19 @@ const banner=fields['photo.'+slug+'.hero']
 <a class="brand" href="/"><img src="/hand.svg" alt="" width="55" height="45"/><span>Michelle Hürlimann<small>Maltherapie</small></span></a>
 <button id="menu" aria-expanded="false" aria-controls="nav">Menü <i></i></button>
 <nav id="nav" aria-label="Hauptnavigation">
-{Object.keys(pages).slice(0,5).map(k=><a href={url(k)} aria-current={active(k)?'page':undefined} class:list={[k==='kontakt'&&'btn']}>{pages[k][0]}</a>)}
+{Object.keys(pages).slice(0,5).map(k=> k==='maltherapie' ?
+  <div class="therapy-nav">
+    <a href={url(k)} aria-current={method?'page':isTherapy?'location':undefined}>{pages[k][0]}</a>
+    <button id="methods-toggle" aria-label="Maltherapie-Untermenü" aria-controls="methods-nav" aria-expanded="false">
+      <svg aria-hidden="true" width="14" height="10" viewBox="0 0 14 10" fill="none"><path d="m2 2 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div id="methods-nav" hidden>
+      <div>
+        {methods.map(([id])=><a href={url(id)} aria-current={slug===id?'page':undefined}><strong>{id.toUpperCase()}</strong><span>{pages[id][0]}</span></a>)}
+      </div>
+    </div>
+  </div> :
+  <a href={url(k)} aria-current={slug===k?'page':undefined} class:list={[k==='kontakt'&&'btn']}>{pages[k][0]}</a>)}
 </nav></header>
 <main id="inhalt">
 {heading && <section class="hero wrap">
@@ -50,8 +63,8 @@ const banner=fields['photo.'+slug+'.hero']
 <div class="actions">
 {home && <><a class="btn" href="/maltherapie/"><T as="span" k="cta" t="Maltherapie entdecken"/></a><a class="line" href="/ueber-mich/"><T as="span" k="more" t="Über mich"/></a></>}
 {talk && <a class="btn" href={phone}><T as="span" k="@phone" t={details.phone}/></a>}
-{slug==='lom'&&<><a class="btn" href="#arbeitsweise"><T as="span" k="processLink" t="So arbeiten wir"/></a><a class="line" href="#anliegen"><T as="span" k="topicsLink" t="Wann passt LOM?"/></a></>}
-{!home&&!talk&&slug!=='lom'&&<><a class="btn" href={offer?'#preise':method?'#wege':'/kontakt/'}><T as="span" k="cta" t={offer?'Zeit & Kosten':method?'Die beiden Methoden':'Kontakt aufnehmen'}/></a>{offer&&<a class="line" href="#ablauf">Erster Termin</a>}</>}
+{isTherapy&&<><a class="btn" href="#arbeitsweise"><T as="span" k="processLink" t="So arbeiten wir"/></a><a class="line" href={slug==='lom'?'#anliegen':'#betrachten'}><T as="span" k="topicsLink" t={slug==='lom'?'Wann passt LOM?':'Dein Bild betrachten'}/></a></>}
+{!home&&!talk&&!isTherapy&&<><a class="btn" href={offer?'#preise':method?'#wege':'/kontakt/'}><T as="span" k="cta" t={offer?'Zeit & Kosten':method?'Die beiden Methoden':'Kontakt aufnehmen'}/></a>{offer&&<a class="line" href="#ablauf">Erster Termin</a>}</>}
 </div></div>
 <div class="art"><div class="cut"><Photo k="hero" n={photo} hero/></div><div class="marks"></div><div class="sun"></div>
 <svg class="loop" viewBox="0 0 230 125" aria-hidden="true"><path d="M4 93C35 134 106 86 128 50S97 18 77 49C42 102 136 152 226 6" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>
@@ -100,11 +113,7 @@ const banner=fields['photo.'+slug+'.hero']
 <T k="art" t="Als freischaffende Künstlerin zeige ich meine Arbeiten in der Schweiz und im Ausland. Ausserdem leite ich die Sommerakademie Rheinau und die Sommerakademie im Winter."/>
 <T k="life" t="Neben meiner Arbeit im Atelier begleite ich eine Frau mit mehrfacher Behinderung im Alltag. Ich bin verheiratet und Mutter zweier erwachsener Töchter."/></section>}
 {slug==='lom'&&<Lom/>}
-{slug==='pom'&&<section class="wash"><div class="wrap split"><Photo n={9} k="work"/><div>
-<T as="h2" k="work" t="Was braucht dein Bild?"/>
-<T k="one" t="Vielleicht setzt du einen grünen Punkt. Du hältst inne. Soll ein zweiter daneben oder darf dieser eine grösser werden? Du entscheidest, wie dein Bild weitergeht."/>
-<T k="two" t="Wir nehmen wahr, wann du Freude am Malen hast und wo es schwierig wird. Wenn du möchtest, sprechen wir darüber, ob dir ähnliche Momente aus deinem Alltag vertraut sind."/>
-<a class="line" href="/angebot/">Angebot & Preise</a></div></div></section>}
+{slug==='pom'&&<Pom/>}
 {gallery&&<section class="wrap block"><T as="div" class="eyebrow" k="atelier" t="Bilder aus Schaffhausen"/><T as="h2" k="gallery" t="Im Atelier"/>
 <div class="gallery">{gallery.map((n,i)=><button aria-label="Foto vergrössern"><Photo k={'gallery'+i} n={n}/></button>)}</div></section>}
 {home&&<section class="quote"><T as="div" class="eyebrow" k="feedback" t="Eine Stimme aus dem Atelier"/><T as="blockquote" k="quote" t="«Mir gefiel, dass ich nicht viel Worte brauchte […] Nur Farbe und den Mut diese Therapie zu machen!»"/></section>}
