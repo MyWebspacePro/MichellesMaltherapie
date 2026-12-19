@@ -6,7 +6,6 @@ const originals=new Map()
 const images=all('[data-photo]')
 const fields=all('[data-key]')
 for(const el of fields) originals.set(el,el.textContent)
-for(const img of images) originals.set(img,[img.src,img.alt,img.style.objectPosition])
 function notice(text){
  let node=$('#notice')
  if(!node){node=document.createElement('div');node.id='notice';node.role='status';body.append(node)}
@@ -89,11 +88,12 @@ function lightbox(index){
  const img=gallery[index]
  $('#panel img').src=img.src
  $('#panel img').alt=img.alt
+ $('#panel img').style.filter=getComputedStyle(img).filter
  const move=delta=>lightbox((index+delta+gallery.length)%gallery.length)
  all('#panel button').forEach((b,i)=>b.onclick=()=>move(i?1:-1))
  box.onkeydown=e=>{if(box.classList.contains('lightbox')&&['ArrowLeft','ArrowRight'].includes(e.key))move(e.key==='ArrowLeft'?-1:1)}
 }
-gallery.forEach((img,i)=>img.parentElement.onclick=()=>{if(!editing)lightbox(i)})
+gallery.forEach((img,i)=>img.closest('button').onclick=()=>{if(!editing)lightbox(i)})
 if($('#callback'))$('#callback').onsubmit=async e=>{
  e.preventDefault()
  if(editing)return
@@ -149,10 +149,36 @@ function toggle(enabled){
  })
  all('details').forEach(el=>el.open=enabled)
 }
+const photoControls=[
+ ['zoom','Zoom',100,250,100],
+ ['x','Ausschnitt horizontal',0,100,50],
+ ['y','Ausschnitt vertikal',0,100,50],
+ ['brightness','Helligkeit',50,150,100],
+ ['contrast','Kontrast',50,150,100],
+ ['saturation','Sättigung',0,200,100]
+]
+function applyPhotoSettings(frame,{zoom,x,y,brightness,contrast,saturation}){
+ frame.style.setProperty('--photo-x',x+'%')
+ frame.style.setProperty('--photo-y',y+'%')
+ frame.style.setProperty('--photo-zoom',zoom/100)
+ frame.style.setProperty('--photo-brightness',brightness+'%')
+ frame.style.setProperty('--photo-contrast',contrast+'%')
+ frame.style.setProperty('--photo-saturation',saturation+'%')
+}
 function editImage(img){
  const id=img.dataset.photo
- form('Foto bearbeiten','<img alt=""><label>Foto ersetzen<input name="file" type="file" accept="image/jpeg,image/webp,image/png,image/avif"></label><label>Bildbeschreibung<input name="alt" maxlength="220" required></label><label>Ausschnitt horizontal<input type="range" name="x"></label><label>Ausschnitt vertikal<input type="range" name="y"></label>','Übernehmen',async data=>{
-  const before=[img.src,img.alt,img.style.objectPosition],snapshot={...changes}
+ const frame=img.closest('.photo-frame')
+ const photoRatio=frame.clientWidth/Math.max(1,frame.clientHeight)
+ const sliders=photoControls.map(([name,label,min,max])=>
+  '<label class="range"><span>'+label+'</span><span data-value="'+name+'" aria-hidden="true"></span><input type="range" name="'+name+'" min="'+min+'" max="'+max+'"></label>'
+ ).join('')
+ const controls='<div class="photo-tools"><div class="photo-preview"><span class="photo-frame"><img alt=""></span></div><div>'
+  +'<label>Foto ersetzen<input name="file" type="file" accept="image/jpeg,image/webp,image/png,image/avif"></label>'
+  +'<label>Bildbeschreibung<input name="alt" maxlength="220" required></label>'
+  +sliders+'<button type="button" id="reset-photo">Regler zurücksetzen</button></div></div>'
+ form('Foto bearbeiten',controls,'Übernehmen',async data=>{
+  const before={src:img.src,alt:img.alt,style:frame.style.cssText}
+  const snapshot={...changes}
   if(data.file.size){
    if(data.file.size>15*1024*1024)throw Error('Bitte wähle ein Foto bis 15 MB.')
    const result=await api('upload',data.file)
@@ -161,25 +187,60 @@ function editImage(img){
   }
   changes['alt.'+id]=img.alt=data.alt
   changes['focus.'+id]=data.x+' '+data.y
-  img.style.objectPosition=data.x+'% '+data.y+'%'
-  undo.push(()=>{[img.src,img.alt,img.style.objectPosition]=before;changes=snapshot})
+  changes['look.'+id]=[data.zoom,data.brightness,data.contrast,data.saturation].join(' ')
+  applyPhotoSettings(frame,data)
+  undo.push(()=>{
+   img.src=before.src
+   img.alt=before.alt
+   frame.style.cssText=before.style
+   changes=snapshot
+  })
   box.close();update();notice('Foto übernommen. Jetzt noch speichern.')
  })
- const preview=$('#panel img'),inputs=$('#panel form').elements
+ const previewFrame=$('#panel .photo-frame')
+ const preview=$('#panel img')
+ const inputs=$('#panel form').elements
+ previewFrame.style.setProperty('--ratio',photoRatio)
+ previewFrame.classList.toggle('photo-preview-cut',!!img.closest('.cut'))
  preview.src=img.src
- preview.style.aspectRatio=img.clientWidth+'/'+img.clientHeight
- preview.style.objectPosition=img.style.objectPosition
  inputs.alt.value=img.alt
- const [x,y]=img.style.objectPosition.split(' ')
- inputs.x.value=parseFloat(x);inputs.y.value=parseFloat(y)
- inputs.file.onchange=()=>{
-  if(inputs.file.files[0]){
-   const url=URL.createObjectURL(inputs.file.files[0])
-   preview.onload=()=>URL.revokeObjectURL(url)
-   preview.src=url
+ for(const [name] of photoControls){
+  const saved=parseFloat(frame.style.getPropertyValue('--photo-'+name))
+  inputs[name].value=name==='zoom'?Math.round(saved*100):saved
+ }
+ function updatePreview(){
+  const settings=Object.fromEntries(photoControls.map(([name])=>[name,inputs[name].value]))
+  for(const [name,value] of Object.entries(settings)){
+   const range=inputs[name]
+   $('[data-value="'+name+'"]').textContent=value+' %'
+   range.setAttribute('aria-valuetext',value+' Prozent')
+  }
+  applyPhotoSettings(previewFrame,settings)
+ }
+ for(const [name] of photoControls){
+  inputs[name].oninput=()=>{
+   if((name==='x'||name==='y')&&inputs.zoom.value==='100'&&preview.naturalHeight){
+    const imageRatio=preview.naturalWidth/preview.naturalHeight
+    const canPan=name==='x'?imageRatio>photoRatio*1.025:imageRatio*1.025<photoRatio
+    if(!canPan)inputs.zoom.value='125'
+   }
+   updatePreview()
   }
  }
- inputs.x.oninput=inputs.y.oninput=()=>preview.style.objectPosition=inputs.x.value+'% '+inputs.y.value+'%'
+ let fileUrl
+ function releaseFile(){if(fileUrl)URL.revokeObjectURL(fileUrl)}
+ box.addEventListener('close',releaseFile,{once:true})
+ inputs.file.onchange=()=>{
+  releaseFile()
+  const file=inputs.file.files[0]
+  fileUrl=file?URL.createObjectURL(file):undefined
+  preview.src=fileUrl||img.src
+ }
+ $('#reset-photo').onclick=()=>{
+  for(const [name,,,,initial] of photoControls)inputs[name].value=initial
+  updatePreview()
+ }
+ updatePreview()
 }
 function seo(){
  const a=page+'.title',b=page+'.description'

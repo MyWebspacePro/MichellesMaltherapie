@@ -51,6 +51,14 @@ export function save(base,changes,restore){
    if(!/^[a-z][a-zA-Z0-9_.-]{0,80}$/.test(key)||typeof value!=='string'||!value.trim()||value.length>5000)throw Error()
    if(key.startsWith('photo.')&&(!/^[a-f0-9]{64}$/.test(value)||!fs.existsSync(repo+'/bilder/'+value+'.webp')))throw Error()
    if(key.startsWith('focus.')&&!/^([0-9]{1,2}|100) ([0-9]{1,2}|100)$/.test(value))throw Error()
+   if(key.startsWith('look.')){
+    const limits=[[100,250],[50,150],[50,150],[0,200]]
+    const values=value.split(' ')
+    if(values.length!==limits.length||values.some((item,i)=>{
+     const [minimum,maximum]=limits[i]
+     return !/^\d{1,3}$/.test(item)||Number(item)<minimum||Number(item)>maximum
+    }))throw Error()
+   }
    if(Object.hasOwn(prices,key)&&(!/^\d{1,4}([.,]\d{1,2})?$/.test(value)||Number(value.replace(',','.'))<=0))throw Error()
    if(key==='email'&&!/^[^\s@?]+@[^\s@?]+\.[a-z]{2,}$/i.test(value))throw Error()
    if(key==='phone'&&!/^[+\d ()-]{8,28}$/.test(value))throw Error()

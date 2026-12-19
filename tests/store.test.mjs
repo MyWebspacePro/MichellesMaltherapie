@@ -12,6 +12,11 @@ test('Bearbeiten, Konflikte, Wiederherstellung',()=>{
  assert.throws(()=>s.save(revision,{single:'2'}))
  assert.throws(()=>s.save(s.read().revision,{single:'-10'}))
  assert.throws(()=>s.save(s.read().revision,{'photo.home.x':'../outside'}))
+ s.save(s.read().revision,{'look.home.hero':'125 95 110 0','focus.home.hero':'10 90'})
+ assert.equal(s.read().fields['look.home.hero'],'125 95 110 0')
+ for(const value of ['99 100 100 100','251 100 100 100','100 151 100 100','100 100 49 100','100 100 100 201','100 100','100 100 100 10%']){
+  assert.throws(()=>s.save(s.read().revision,{'look.home.hero':value}))
+ }
  s.save(s.read().revision,null,revision)
  assert.deepEqual(s.read().fields,{})
 })

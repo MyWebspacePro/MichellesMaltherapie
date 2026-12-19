@@ -4,6 +4,10 @@ const {n,k,hero=false}=Astro.props
 const key=Astro.locals.slug+'.'+k
 const fields=Astro.locals.fields
 const id=fields['photo.'+key]
-const focus=fields['focus.'+key]||'50 50'
+const [x,y]=(fields['focus.'+key]||'50 50').split(' ').map(Number)
+const [zoom,brightness,contrast,saturation]=(fields['look.'+key]||'100 100 100 100').split(' ').map(Number)
+const style=`--photo-x:${x}%;--photo-y:${y}%;--photo-zoom:${zoom/100};--photo-brightness:${brightness}%;--photo-contrast:${contrast}%;--photo-saturation:${saturation}%`
 ---
-<img data-photo={key} src={id?'/medien/'+id:'/images/'+n+'.webp'} alt={fields['alt.'+key]||images[n]} style={'object-position:'+focus.split(' ').join('% ')+'%'} loading={hero?'eager':'lazy'} fetchpriority={hero?'high':'auto'} />
+<span class="photo-frame" style={style}>
+<img data-photo={key} src={id?'/medien/'+id:'/images/'+n+'.webp'} alt={fields['alt.'+key]||images[n]} loading={hero?'eager':'lazy'} fetchpriority={hero?'high':'auto'} />
+</span>
