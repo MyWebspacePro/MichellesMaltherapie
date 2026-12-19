@@ -39,6 +39,12 @@ function showMethods(open){
  methodLinks.hidden=!open
  methodButton.setAttribute('aria-expanded',String(open))
 }
+// After a navigation the pointer can already be over the link before this deferred script runs.
+function syncInitialHover(){
+ if(desktop.matches&&matchMedia('(hover: hover)').matches&&therapyNav.matches(':hover'))showMethods(true)
+}
+syncInitialHover()
+window.addEventListener('pageshow',syncInitialHover)
 therapyNav.addEventListener('pointerenter',event=>{
  if(desktop.matches&&event.pointerType==='mouse')showMethods(true)
 })
