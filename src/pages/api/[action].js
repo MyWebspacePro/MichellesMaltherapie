@@ -1,6 +1,7 @@
 import sharp from 'sharp'
 import {hex,verify,setPassword,origin,init,save,history,inbox,write,photoFile} from '../../lib/store.mjs'
-const sessions=new Map(), attempts=new Map()
+import {activeSession,startSession,endAllSessions,endSession} from '../../lib/session.mjs'
+const attempts=new Map()
 const fail=(message,status=400)=>Response.json({message},{status})
 function limited(key,count){
  const now=Date.now()
@@ -14,8 +15,7 @@ export async function POST({request,params,cookies,clientAddress}){
  if(h.get('origin')!==origin||h.get('x-atelier')!=='1')return fail('Bitte lade die Seite neu.',403)
  const ip=h.get('x-real-ip')||clientAddress
  const token=cookies.get('atelier')?.value
- for(const [k,v] of sessions)if(v<Date.now())sessions.delete(k)
- const logged=sessions.has(token)
+ const logged=!!activeSession(token)
  const ok=(value={})=>Response.json(value)
  try{
   if(a==='status')return ok({logged})
@@ -35,8 +35,7 @@ export async function POST({request,params,cookies,clientAddress}){
   if(a==='login'){
    if(limited('login'+ip,10)||limited('all',80))return fail('Bitte warte zehn Minuten und versuche es erneut.',429)
    if(!verify(data.password))return fail('Das Passwort stimmt nicht.',401)
-   const id=hex()
-   sessions.set(id,Date.now()+8*3600000)
+   const id=startSession()
    cookies.set('atelier',id,{path:'/',sameSite:'strict',secure:origin.startsWith('https:'),httpOnly:true,maxAge:28800})
    return ok()
   }
@@ -49,9 +48,9 @@ export async function POST({request,params,cookies,clientAddress}){
   if(a==='password'){
    if(!verify(data.current))return fail('Das bisherige Passwort stimmt nicht.')
    setPassword(data.password)
-   sessions.clear()
+   endAllSessions()
   }else if(a==='logout'){
-   sessions.delete(token)
+   endSession(token)
    cookies.delete('atelier',{path:'/'})
   }else if(a==='save')save(data.base,data.changes,data.restore)
   else if(a==='history')return ok(history())

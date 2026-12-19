@@ -118,10 +118,12 @@ function form(title,html,submit,handle){
   finally{el.querySelector('button').disabled=false}
  }
 }
+const openPractice=location.search==='?praxis'
 function login(){
  if($('#bar')){toggle(true);box.close();return}
- form('Website bearbeiten','<label>Passwort<input required type="password" name="password" autocomplete="current-password" autofocus></label>','Anmelden',async data=>{
+ form(openPractice?'Meine Praxis':'Website & Praxis','<label>Passwort<input required type="password" name="password" autocomplete="current-password" autofocus></label>','Anmelden',async data=>{
   await api('login',data)
+  if(openPractice){location.replace('/praxis/');return}
   box.close()
   start()
   notice('Klicke auf einen Text oder ein Foto, um ihn zu ändern.')
@@ -271,6 +273,9 @@ async function inbox(){
  }
 }
 function run(fn){return async()=>{try{await fn()}catch(error){if(box.open)box.close();notice(error.message)}}}
+function clearPractice(){
+ for(const key of Object.keys(sessionStorage))if(key.startsWith('praxis-demo-'))sessionStorage.removeItem(key)
+}
 function reload(message){
  dirty=false;sessionStorage.setItem('notice',message);location.reload()
 }
@@ -300,17 +305,21 @@ function more(){
   if(dirty){box.close();notice('Bitte speichere zuerst.');return}
   form('Passwort ändern','<label>Aktuelles Passwort<input type="password" name="current" autocomplete="current-password" required></label><label>Neues Passwort (mindestens 14 Zeichen)<input name="password" type="password" autocomplete="new-password" minlength="14" maxlength="160" required></label><label>Passwort wiederholen<input type="password" name="check" required autocomplete="new-password"></label>','Passwort ändern',async data=>{
    if(data.password!==data.check)throw Error('Die Passwörter stimmen nicht überein.')
-   await api('password',data);reload('Bitte melde dich mit dem neuen Passwort an.')
+   await api('password',data);clearPractice();reload('Bitte melde dich mit dem neuen Passwort an.')
   })
  }
- $('#logout').onclick=run(async()=>{if(!dirty||confirm('Ohne Speichern abmelden?')){await api('logout');reload('Abgemeldet')}})
+ $('#logout').onclick=run(async()=>{if(!dirty||confirm('Ohne Speichern abmelden?')){await api('logout');clearPractice();reload('Abgemeldet')}})
 }
 function start(){
  if($('#bar'))return
  const bar=document.createElement('div')
  bar.id='bar'
- bar.innerHTML='<button class="save" id="save">Speichern</button><button id="undo">Rückgängig</button><button id="preview">Vorschau</button><button id="inbox">Rückrufe</button><button id="more">Mehr</button>'
+ bar.innerHTML='<button class="save" id="save">Speichern</button><button id="undo">Rückgängig</button><button id="preview">Vorschau</button><button id="practice">Meine Praxis</button><button id="inbox">Rückrufe</button><button id="more">Mehr</button>'
  body.append(bar)
+ $('#practice').onclick=()=>{
+  if(dirty){notice('Bitte speichere zuerst deine Änderungen.');return}
+  location.assign('/praxis/')
+ }
  $('#preview').onclick=()=>toggle(!editing)
  $('#undo').onclick=()=>{undo.pop()?.();update()}
  $('#inbox').onclick=run(inbox)
@@ -364,4 +373,10 @@ function start(){
  toggle(true);update()
 }
 if(sessionStorage.getItem('notice')){notice(sessionStorage.getItem('notice'));sessionStorage.removeItem('notice')}
-api('status').then(data=>{if(data.logged)start()}).catch(()=>{})
+api('status').then(data=>{
+ if(data.logged){
+  if(openPractice){location.replace('/praxis/');return}
+  start()
+  if(location.search==='?rueckrufe')run(inbox)()
+ }else if(openPractice)login()
+}).catch(()=>{})

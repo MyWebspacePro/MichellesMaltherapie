@@ -222,3 +222,6 @@ main{overflow-x:clip}
  nav .btn{padding:11px 17px;gap:9px}
 }
 .photo-preview .photo-preview-cut{mask:url('/shape.svg') center/100% 100% no-repeat}
+
+#bar #practice{background:#dfe9ff;color:#153982;font-weight:700}
+#bar #practice:hover{background:white}
